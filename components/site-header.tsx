@@ -1,30 +1,29 @@
 "use client";
 
 import { useRef } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-
-const navigation = [
-  { label: "Rooms", href: "#rooms" },
-  { label: "Gallery", href: "#gallery" },
-  { label: "Find us", href: "#location" },
-];
+import { navigation } from "@/lib/hotel";
 
 export function Wordmark() {
-  return <a href="#top" className="wordmark"><span>Hotel</span>{" "}Benizia</a>;
+  return <Link href="/" className="wordmark"><span>Hotel</span>{" "}Benizia</Link>;
 }
 
 export function SiteHeader() {
+  const path = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
   const close = () => { if (menu.current) menu.current.open = false; };
+  const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
 
   return (
-    <header className="site-header">
+    <header className="site-header" id="top">
       <div className="shell header-row">
         <Wordmark />
         <nav className="desktop-nav" aria-label="Main navigation">
-          {navigation.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
+          {navigation.map((item) => <Link key={item.href} href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</Link>)}
         </nav>
-        <a className="button header-book" href="#enquire">Enquire <ArrowUpRight size={16} aria-hidden="true" /></a>
+        <Link className="button header-book" href="/book">Book a stay <ArrowUpRight size={16} aria-hidden="true" /></Link>
         <details className="mobile-menu" ref={menu} onKeyDown={(event) => {
           if (event.key === "Escape") {
             close();
@@ -33,8 +32,8 @@ export function SiteHeader() {
         }}>
           <summary><Menu className="menu-open" size={22} aria-hidden="true" /><X className="menu-close" size={22} aria-hidden="true" /><span className="sr-only">Menu</span></summary>
           <nav aria-label="Mobile navigation">
-            {navigation.map((item) => <a key={item.href} href={item.href} onClick={close}>{item.label}</a>)}
-            <a href="#enquire" onClick={close}>Enquire <ArrowUpRight size={16} aria-hidden="true" /></a>
+            {navigation.map((item) => <Link key={item.href} href={item.href} onClick={close} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</Link>)}
+            <Link href="/book" onClick={close}>Booking demo <ArrowUpRight size={16} aria-hidden="true" /></Link>
           </nav>
         </details>
       </div>

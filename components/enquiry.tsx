@@ -2,10 +2,8 @@
 
 import { type FormEvent, useState } from "react";
 import { ArrowUpRight, CalendarDays, Check, Copy, Phone } from "lucide-react";
+import { countNights, formatStayDate, hotelDate } from "@/lib/booking-demo";
 import { hotel, rooms } from "@/lib/hotel";
-
-const dateFormat = new Intl.DateTimeFormat("en-NG", { dateStyle: "long", timeZone: "UTC" });
-const hotelDate = (days = 0) => new Date(Date.now() + (1 + 24 * days) * 3_600_000).toISOString().slice(0, 10);
 
 export function Enquiry({ initialRoom }: { initialRoom: string }) {
   const [room, setRoom] = useState(initialRoom);
@@ -24,12 +22,12 @@ export function Enquiry({ initialRoom }: { initialRoom: string }) {
 
   function review(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (arrival < hotelDate() || departure <= arrival) {
+    if (arrival < hotelDate() || countNights(arrival, departure) < 1) {
       setError("Choose a check-in date from today and a check-out date after check-in.");
       return;
     }
     const preferred = rooms.find((item) => item.id === room);
-    const dates = [arrival, departure].map((date) => dateFormat.format(new Date(date)));
+    const dates = [arrival, departure].map(formatStayDate);
     const preference = preferred ? ` I’m interested in a room similar to the ${preferred.name} concept if available.` : "";
     setError("");
     setCopyStatus("");

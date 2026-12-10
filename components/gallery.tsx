@@ -2,17 +2,22 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, Expand, X } from "lucide-react";
-import { gallery } from "@/lib/hotel";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Expand, X } from "lucide-react";
+import type { GalleryPhoto, PhotoCategory } from "@/lib/hotel";
 
-export function Gallery() {
+const categories: ("All" | PhotoCategory)[] = ["All", "Arrival", "Rooms", "Interiors"];
+
+export function Gallery({ items, filterable = false }: { items: GalleryPhoto[]; filterable?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const [category, setCategory] = useState<(typeof categories)[number]>("All");
+  const visible = category === "All" ? items : items.filter((item) => item.category === category);
   const [active, setActive] = useState<number | null>(null);
-  const photo = active === null ? null : gallery[active];
+  const photo = active === null ? null : visible[active];
 
   function change(direction: number) {
-    setActive((current) => current === null ? null : (current + direction + gallery.length) % gallery.length);
+    setActive((current) => current === null ? null : (current + direction + visible.length) % visible.length);
   }
 
   return (
@@ -23,10 +28,22 @@ export function Gallery() {
             <p className="kicker" data-stagger>The gallery</p>
             <h2 id="gallery-heading" data-stagger>A closer <em>look.</em></h2>
           </div>
-          <p className="section-note" data-stagger>Illustrative concept photography</p>
+          {filterable
+            ? <p className="section-note" data-stagger>Illustrative concept photography</p>
+            : <Link href="/gallery" className="text-link gallery-link" data-stagger>View full gallery <ArrowUpRight size={17} aria-hidden="true" /></Link>}
         </div>
-        <div className="gallery-grid">
-          {gallery.map((item, index) => (
+        {filterable && (
+          <div className="collection-bar gallery-collection-bar">
+            <div className="filter-list" aria-label="Filter images" role="group">
+              {categories.map((item) => (
+                <button key={item} type="button" className="filter-button" aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>
+              ))}
+            </div>
+            <p className="section-note" aria-live="polite">{visible.length} {visible.length === 1 ? "image" : "images"}</p>
+          </div>
+        )}
+        <div className={`gallery-grid${filterable ? " gallery-grid-collection" : ""}`}>
+          {visible.map((item, index) => (
             <button key={item.src} type="button" className="gallery-tile" aria-haspopup="dialog" aria-label={`Enlarge ${item.title}`} onClick={(event) => {
               trigger.current = event.currentTarget;
               setActive(index);
@@ -52,7 +69,7 @@ export function Gallery() {
             </div>
             {photo && <div className="lightbox-photo"><Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 960px) 94vw, 940px" /></div>}
             <div className="lightbox-bar">
-              <p aria-live="polite">{photo && active !== null ? `${active + 1} / ${gallery.length} · ${photo.title}` : ""}</p>
+              <p aria-live="polite">{photo && active !== null ? `${active + 1} / ${visible.length} · ${photo.title}` : ""}</p>
               <div className="lightbox-arrows">
                 <button type="button" className="icon-button" aria-label="Previous gallery photo" onClick={() => change(-1)}><ArrowLeft size={20} /></button>
                 <button type="button" className="icon-button" aria-label="Next gallery photo" onClick={() => change(1)}><ArrowRight size={20} /></button>
