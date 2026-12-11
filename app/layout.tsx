@@ -6,14 +6,20 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
 
-const host = process.env.VERCEL_URL;
+const siteUrl = "https://hotel2-three.vercel.app";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(host ? `https://${host}` : "http://localhost:3000"),
+  metadataBase: new URL(siteUrl),
   title: { default: "Hotel Benizia, Asaba | Independent Website Proposal", template: "%s | Hotel Benizia" },
   description: "An independent website proposal for Hotel Benizia in Asaba, Delta State. Explore room concepts, try a booking demo and find the hotel.",
   robots: { index: false, follow: false },
-  openGraph: { siteName: "Hotel Benizia, Asaba", description: "Independent website proposal", type: "website", locale: "en_NG" },
+  openGraph: {
+    title: "Hotel Benizia, Asaba",
+    siteName: "Hotel Benizia",
+    description: "Explore the rooms, location and sample booking experience in this independent website concept.",
+    type: "website",
+    locale: "en_NG",
+  },
   twitter: { card: "summary_large_image" },
 };
 
